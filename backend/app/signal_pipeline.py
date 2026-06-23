@@ -33,6 +33,7 @@ import re
 import time
 import json
 import base64
+from unittest import result
 import urllib.parse as up
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
@@ -45,6 +46,7 @@ from . import config
 from .news_service import _upsert, _parse_dt
 from .semantic_dedup import SemanticDeduper
 from .models import RunMeta
+from .nlp_utils import extract_nlp
 
 UA     = {"User-Agent": "Mozilla/5.0 (compatible; SignalPipeline/4.0)"}
 UA_GOV = {"User-Agent": "SignalPipeline contact@example.com"}
@@ -526,7 +528,9 @@ def _norm(entry, source, force_cat=None, region_hint=None,
         source = publisher or _domain_to_name(real_url or "") or "Google News"
         if not desc or desc == title:
             desc = ""
-
+    nlp_data = extract_nlp(title, desc, language=result.get("language","en"))
+    result["key_topics"] = nlp_data["topics"]
+    result["companies"] = nlp_data["companies"]
     return {
         "url":          link,
         "title":        title,

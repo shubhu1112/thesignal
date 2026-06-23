@@ -550,10 +550,10 @@ def refresh(req: RefreshRequest,
     # Wider window = more articles per Google News search call. Default 7 days
     # (still reasonably fresh) to maximize unique volume per pull, since the two
     # dedup layers collapse repeats anyway. A bigger limit widens further.
-    since = "7d"
+    since = "1d"
     if req.limit and req.limit >= 14:
         since = "14d"
-    summary = signal_pipeline.run_all(session, since=since)
+    summary = signal_pipeline.run_all(session, since=since, freshness='day')
     # 'pulled' is what the frontend shows — total NEW unique articles stored.
     return {"status": "refreshed",
             "pulled": summary["inserted"],

@@ -8,6 +8,7 @@ from datetime import datetime, date
 
 from sqlmodel import Session, select
 from sqlalchemy import or_
+from .dedup import normalize_url
 
 from . import config
 from .models import Article, RunMeta
@@ -179,6 +180,8 @@ def _upsert(session: Session, normalized: dict, provider_name: str = "",
         source_provider=provider_name or None,
         title=title,
         source=normalized.get("source", "") or "",
+        canonical_url=normalize_url(url),
+        content_hash=content_key or None,  # same value
         description=description,
         published_at=_parse_dt(normalized.get("published_at")),
         category=normalized.get("category", "general") or "general",
